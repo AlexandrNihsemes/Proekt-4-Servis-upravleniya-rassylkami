@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Сообщения{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Сообщения</h1>
+        <a class="btn btn-primary" href="{% url 'mailing:message_add' %}">Создать сообщение</a>
+    </div>
+
+    {% if messages_list %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                <tr>
+                    <th>Тема</th>
+                    <th>Тело письма</th>
+                    {% if user.is_manager %}<th>Владелец</th>{% endif %}
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for message in messages_list %}
+                    <tr>
+                        <td><a href="{% url 'mailing:message_detail' message.pk %}">{{ message.subject }}</a></td>
+                        <td>{{ message.body|truncatechars:80 }}</td>
+                        {% if user.is_manager %}<td>{{ message.owner.email }}</td>{% endif %}
+                        <td class="text-end text-nowrap">
+                            {% if user.is_manager or message.owner_id == user.id %}
+                                <a class="btn btn-sm btn-outline-secondary" href="{% url 'mailing:message_edit' message.pk %}">Изменить</a>
+                                <a class="btn btn-sm btn-outline-danger" href="{% url 'mailing:message_delete' message.pk %}">Удалить</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "mailing/_pagination.html" with page_obj=page_obj %}
+    {% else %}
+        <p class="text-muted">Сообщений пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}

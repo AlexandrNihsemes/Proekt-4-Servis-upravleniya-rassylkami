@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Пользователи сервиса{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Пользователи сервиса</h1>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+            <tr>
+                <th>Email</th>
+                <th>Имя</th>
+                <th>Роль</th>
+                <th>Статус</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for item in users %}
+                <tr>
+                    <td>{{ item.email }}</td>
+                    <td>{{ item.first_name|default:"—" }}</td>
+                    <td>{{ item.get_role_display }}</td>
+                    <td>
+                        {% if item.is_active %}
+                            <span class="badge bg-success">Активен</span>
+                        {% else %}
+                            <span class="badge bg-danger">Заблокирован</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        {% if item.pk != user.pk %}
+                            <form method="post" action="{% url 'mailing:user_toggle' item.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button class="btn btn-sm {% if item.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}" type="submit">
+                                    {% if item.is_active %}Заблокировать{% else %}Разблокировать{% endif %}
+                                </button>
+                            </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include "mailing/_pagination.html" with page_obj=page_obj %}
+</div>
+{% endblock %}

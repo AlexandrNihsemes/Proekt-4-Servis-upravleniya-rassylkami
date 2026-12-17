@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Статистика рассылок</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h2 class="display-6">{{ stats.total_attempts }}</h2>
+                    <p class="text-muted mb-0">Всего попыток отправки</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h2 class="display-6 text-success">{{ stats.successful_attempts }}</h2>
+                    <p class="text-muted mb-0">Успешных попыток</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100">
+                <div class="card-body">
+                    <h2 class="display-6 text-danger">{{ stats.failed_attempts }}</h2>
+                    <p class="text-muted mb-0">Неуспешных попыток</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p>Отправлено сообщений: <strong>{{ stats.sent_messages }}</strong>,
+        всего рассылок: <strong>{{ stats.total_mailings }}</strong>.</p>
+
+    <h2>Последние попытки</h2>
+    {% if attempts %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                <tr>
+                    <th>Время</th>
+                    <th>Рассылка</th>
+                    <th>Статус</th>
+                    <th>Ответ сервера</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for attempt in attempts %}
+                    <tr>
+                        <td>{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                        <td><a href="{% url 'mailing:mailing_detail' attempt.mailing_id %}">{{ attempt.mailing.message.subject }}</a></td>
+                        <td>
+                            <span class="badge {% if attempt.status == 'Успешно' %}bg-success{% else %}bg-danger{% endif %}">{{ attempt.status }}</span>
+                        </td>
+                        <td>{{ attempt.server_response }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="text-muted">Попыток отправки пока не было.</p>
+    {% endif %}
+</div>
+{% endblock %}
