@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Панель управления рассылками{% endblock %}
+
+{% block content %}
+<div class="pricing-header px-3 py-3 pt-md-5 pb-md-4 mx-auto text-center">
+    <h1 class="display-5">Сервис управления рассылками</h1>
+    <p class="lead">Создавайте рассылки, управляйте получателями и следите за статистикой.</p>
+</div>
+
+<div class="container">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="display-6">{{ stats.total_mailings }}</h2>
+                    <p class="text-muted mb-0">Всего рассылок</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="display-6">{{ stats.active_mailings }}</h2>
+                    <p class="text-muted mb-0">Активных рассылок</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="display-6">{{ stats.unique_recipients }}</h2>
+                    <p class="text-muted mb-0">Уникальных получателей</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if user.is_authenticated %}
+        <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+            <a class="btn btn-primary" href="{% url 'mailing:mailing_add' %}">Создать рассылку</a>
+            <a class="btn btn-outline-primary" href="{% url 'mailing:recipient_add' %}">Добавить получателя</a>
+            <a class="btn btn-outline-primary" href="{% url 'mailing:message_add' %}">Создать сообщение</a>
+        </div>
+    {% else %}
+        <p class="text-center mt-4">
+            <a class="btn btn-primary" href="{% url 'users:login' %}">Войти</a> или
+            <a href="{% url 'users:register' %}">зарегистрироваться</a>, чтобы начать работу.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

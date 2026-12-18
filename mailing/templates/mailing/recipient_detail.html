@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipient.email }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a class="btn btn-link ps-0" href="{% url 'mailing:recipient_list' %}">← К списку получателей</a>
+    <h1>{{ recipient.full_name }}</h1>
+    <dl class="row">
+        <dt class="col-sm-3">Email</dt>
+        <dd class="col-sm-9">{{ recipient.email }}</dd>
+        <dt class="col-sm-3">Комментарий</dt>
+        <dd class="col-sm-9">{{ recipient.comment|default:"—"|linebreaksbr }}</dd>
+        <dt class="col-sm-3">Владелец</dt>
+        <dd class="col-sm-9">{{ recipient.owner.email }}</dd>
+    </dl>
+    {% if user.is_manager or recipient.owner_id == user.id %}
+        <a class="btn btn-outline-secondary" href="{% url 'mailing:recipient_edit' recipient.pk %}">Изменить</a>
+        <a class="btn btn-outline-danger" href="{% url 'mailing:recipient_delete' recipient.pk %}">Удалить</a>
+    {% endif %}
+</div>
+{% endblock %}

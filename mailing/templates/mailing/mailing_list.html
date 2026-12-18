@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Рассылки{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Рассылки</h1>
+        <a class="btn btn-primary" href="{% url 'mailing:mailing_add' %}">Создать рассылку</a>
+    </div>
+
+    {% if mailings %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                <tr>
+                    <th>Сообщение</th>
+                    <th>Начало</th>
+                    <th>Окончание</th>
+                    <th>Статус</th>
+                    <th>Получателей</th>
+                    {% if user.is_manager %}<th>Владелец</th>{% endif %}
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for mailing in mailings %}
+                    <tr>
+                        <td><a href="{% url 'mailing:mailing_detail' mailing.pk %}">{{ mailing.message.subject }}</a></td>
+                        <td>{{ mailing.start_time|date:"d.m.Y H:i" }}</td>
+                        <td>{{ mailing.end_time|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <span class="badge {% if mailing.status == 'Запущена' %}bg-success{% elif mailing.status == 'Завершена' %}bg-secondary{% else %}bg-info text-dark{% endif %}">
+                                {{ mailing.status }}
+                            </span>
+                            {% if mailing.is_disabled %}<span class="badge bg-danger">Отключена</span>{% endif %}
+                        </td>
+                        <td>{{ mailing.recipients.count }}</td>
+                        {% if user.is_manager %}<td>{{ mailing.owner.email }}</td>{% endif %}
+                        <td class="text-end text-nowrap">
+                            {% if user.is_manager or mailing.owner_id == user.id %}
+                                <a class="btn btn-sm btn-outline-secondary" href="{% url 'mailing:mailing_edit' mailing.pk %}">Изменить</a>
+                                <a class="btn btn-sm btn-outline-danger" href="{% url 'mailing:mailing_delete' mailing.pk %}">Удалить</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "mailing/_pagination.html" with page_obj=page_obj %}
+    {% else %}
+        <p class="text-muted">Рассылок пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}
