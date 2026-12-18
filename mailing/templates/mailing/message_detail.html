@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}{{ message.subject }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <a class="btn btn-link ps-0" href="{% url 'mailing:message_list' %}">← К списку сообщений</a>
+    <h1>{{ message.subject }}</h1>
+    <div class="card mb-3">
+        <div class="card-body">
+            {{ message.body|linebreaksbr }}
+        </div>
+    </div>
+    {% if user.is_manager or message.owner_id == user.id %}
+        <a class="btn btn-outline-secondary" href="{% url 'mailing:message_edit' message.pk %}">Изменить</a>
+        <a class="btn btn-outline-danger" href="{% url 'mailing:message_delete' message.pk %}">Удалить</a>
+    {% endif %}
+</div>
+{% endblock %}

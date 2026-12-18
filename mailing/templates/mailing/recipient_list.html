@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Получатели{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Получатели</h1>
+        <a class="btn btn-primary" href="{% url 'mailing:recipient_add' %}">Добавить получателя</a>
+    </div>
+
+    {% if recipients %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                <tr>
+                    <th>Email</th>
+                    <th>Ф. И. О.</th>
+                    <th>Комментарий</th>
+                    {% if user.is_manager %}<th>Владелец</th>{% endif %}
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for recipient in recipients %}
+                    <tr>
+                        <td><a href="{% url 'mailing:recipient_detail' recipient.pk %}">{{ recipient.email }}</a></td>
+                        <td>{{ recipient.full_name }}</td>
+                        <td>{{ recipient.comment|truncatechars:60 }}</td>
+                        {% if user.is_manager %}<td>{{ recipient.owner.email }}</td>{% endif %}
+                        <td class="text-end text-nowrap">
+                            {% if user.is_manager or recipient.owner_id == user.id %}
+                                <a class="btn btn-sm btn-outline-secondary" href="{% url 'mailing:recipient_edit' recipient.pk %}">Изменить</a>
+                                <a class="btn btn-sm btn-outline-danger" href="{% url 'mailing:recipient_delete' recipient.pk %}">Удалить</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% include "mailing/_pagination.html" with page_obj=page_obj %}
+    {% else %}
+        <p class="text-muted">Получателей пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}
